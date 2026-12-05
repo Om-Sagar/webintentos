@@ -2,9 +2,9 @@
 
 > Don't make users navigate applications. Let applications navigate themselves based on user intent.
 
-**Live app:** https://webintentos-1qdn53-preview.freebuff.site
+**Live app:** https://webintentos-dun.vercel.app
 
-Running on Cloudflare Workers (API + static assets) with a D1 database — no local setup needed.
+Hosted on Vercel — static SPA plus one Node function for `/api` — so there is no local setup needed.
 
 WebIntentOS is not a chatbot overlay. It is an execution layer: a plain-language goal is
 interpreted into a structured intent, planned into the shortest valid dependency-aware
@@ -23,6 +23,7 @@ affected state, and written to an **append-only audit trail**.
 | Data | MongoDB + Mongoose (file-backed repository fallback when no URI) | `server/repo/` |
 | Interpretation | OpenAI-compatible / Gemini LLM with strict JSON, plus a deterministic local parser | `server/engine/intent.ts` |
 | Execution | Action registry, planner, executor, verification engine | `server/engine/` |
+| Deployment | Vercel: static SPA from `dist/` plus one Node function for the API (`vercel.json`, `api/`) — the live app | `server/vercel-entry.ts`, `vite.vercel.config.ts` |
 | Deployment | Cloudflare Worker serving the API and the built SPA, D1 for storage (`wrangler.jsonc` / `deploy.json`) | `src/worker/`, `dist/` |
 
 The browser only talks to `/api`. During development, **Vite proxies `/api` to the
@@ -51,6 +52,29 @@ Other scripts:
 bun run typecheck   # client + server TypeScript projects
 bun run build       # static client + Worker bundle into dist/
 ```
+
+### Deploy (Vercel)
+
+Pushes to `main` deploy to the Vercel project `webintentos`, which runs
+`npm run build:vercel`: the static SPA build in `dist/` plus the bundled API
+function. Locally:
+
+```sh
+bun install
+bun run build:vercel     # static SPA in dist/ + bundled function in api/index.js
+```
+
+Vercel discovers functions from the repository tree rather than from build output,
+so the generated `api/index.js` is committed. It is rebuilt from
+`server/vercel-entry.ts` on every build, which bundles the shared engine (Vercel
+transpiles files individually and cannot resolve the codebase's extensionless
+imports under Node's ESM loader). `vercel.json` rewrites `/api/*` to that function
+and the client routes to `index.html`.
+
+On Vercel the data driver is the file store in `/tmp` — the only writable path on a
+serverless instance — so demo data is reseeded when an instance is recycled. Set
+`MONGODB_URI` in the Vercel project's environment variables to use MongoDB instead;
+`GET /api/health` reports the active driver.
 
 ### Deploy (Cloudflare Workers + D1)
 
@@ -296,9 +320,10 @@ scripts/           postbuild cleanup
 - **Two runtimes, one engine:** the same planning/execution/verification code runs behind
   Express (Node, file or Mongo storage) and behind the Worker (`src/worker/api.ts`, D1
   storage). `GET /api/health` reports which driver is active (`file`, `mongo` or `d1`).
-- **Hosted deployment:** `src/worker/index.ts` routes `/api` to the Hono API and everything
-  else to the built SPA in `dist/client`; storage is the `DB` D1 binding seeded on first
-  request. The live app above runs this build.
+- **Hosted deployment:** the live app runs on Vercel, where `api/index.js` serves `/api`
+  and `dist/` serves the SPA. The Cloudflare build is still supported:
+  `src/worker/index.ts` routes `/api` to the Hono API and everything else to the built
+  SPA in `dist/client`, with the `DB` D1 binding seeded on first request.
 - **No arbitrary execution:** the LLM cannot produce SQL, JavaScript or shell. Only the
   registry runs.
 - **Audit logs are append-only from the app:** there is no update/delete endpoint.
