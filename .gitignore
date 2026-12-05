@@ -11,4 +11,3 @@ server/.data
 .dev.vars
 dist
 /freebuff-sites-build/
-/api/index.js
