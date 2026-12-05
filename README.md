@@ -2,6 +2,10 @@
 
 > Don't make users navigate applications. Let applications navigate themselves based on user intent.
 
+**Live app:** https://webintentos-1qdn53-preview.freebuff.site
+
+Running on Cloudflare Workers (API + static assets) with a D1 database — no local setup needed.
+
 WebIntentOS is not a chatbot overlay. It is an execution layer: a plain-language goal is
 interpreted into a structured intent, planned into the shortest valid dependency-aware
 workflow, validated against a **server-side permission matrix**, executed through a
@@ -19,7 +23,7 @@ affected state, and written to an **append-only audit trail**.
 | Data | MongoDB + Mongoose (file-backed repository fallback when no URI) | `server/repo/` |
 | Interpretation | OpenAI-compatible / Gemini LLM with strict JSON, plus a deterministic local parser | `server/engine/intent.ts` |
 | Execution | Action registry, planner, executor, verification engine | `server/engine/` |
-| Deployment shell | Cloudflare Workers static-asset shell (`wrangler.jsonc` / `deploy.json`) | `src/worker/`, `dist/` |
+| Deployment | Cloudflare Worker serving the API and the built SPA, D1 for storage (`wrangler.jsonc` / `deploy.json`) | `src/worker/`, `dist/` |
 
 The browser only talks to `/api`. During development, **Vite proxies `/api` to the
 Express server** on `127.0.0.1:8788`, so the whole stack runs behind one preview URL.
@@ -45,8 +49,19 @@ Other scripts:
 
 ```sh
 bun run typecheck   # client + server TypeScript projects
-bun run build       # static client + Worker shell into dist/
+bun run build       # static client + Worker bundle into dist/
 ```
+
+### Deploy (Cloudflare Workers + D1)
+
+```sh
+bun run build
+./node_modules/.bin/wrangler deploy
+```
+
+The Worker in `src/worker/index.ts` serves `/api` itself and falls back to `dist/client`
+for the SPA, so one deployment hosts the whole app. Tables are created and seeded on the
+first request; data lives in the `DB` D1 binding declared in `wrangler.jsonc`.
 
 ### Data drivers
 
@@ -278,10 +293,12 @@ scripts/           postbuild cleanup
 - **LLM optional:** without a key the app is fully functional through the deterministic
   parser; the UI never claims an LLM was used.
 - **Verification is real:** it re-reads the database. It does not trust the prior action.
-- **Sites deployment:** the static client can be uploaded (`dist/client`), but the Express
-  API is a Node service and must be hosted separately (for example on a Node host) with
-  `VITE_API_URL` pointed at it. The bundled deployment manifest only serves the SPA shell;
-  production API hosting is not included in it.
+- **Two runtimes, one engine:** the same planning/execution/verification code runs behind
+  Express (Node, file or Mongo storage) and behind the Worker (`src/worker/api.ts`, D1
+  storage). `GET /api/health` reports which driver is active (`file`, `mongo` or `d1`).
+- **Hosted deployment:** `src/worker/index.ts` routes `/api` to the Hono API and everything
+  else to the built SPA in `dist/client`; storage is the `DB` D1 binding seeded on first
+  request. The live app above runs this build.
 - **No arbitrary execution:** the LLM cannot produce SQL, JavaScript or shell. Only the
   registry runs.
 - **Audit logs are append-only from the app:** there is no update/delete endpoint.
