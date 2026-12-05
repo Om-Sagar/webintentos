@@ -1,0 +1,308 @@
+@import 'tailwindcss';
+
+/*
+  WebIntentOS design tokens.
+
+  The palette is warm: near-black umber in dark mode, warm paper in light
+  mode, with an apricot accent and cool sky as the counterpoint. Display
+  headlines use Instrument Serif; UI text uses Inter; identifiers use
+  JetBrains Mono.
+*/
+:root {
+  color-scheme: dark;
+  --canvas: #0a0908;
+  --canvas-2: #0e0c09;
+  --surface: #14110d;
+  --raised: #1b1712;
+  --line: #2a241b;
+  --line-strong: #3e3527;
+  --ink: #f8f4ec;
+  --body: #d8cfc0;
+  --muted: #a4998a;
+  --faint: #716759;
+  --accent: #f3b278;
+  --accent-strong: #ffc99a;
+  --accent-soft: rgb(243 178 120 / 0.13);
+  --accent-line: rgb(243 178 120 / 0.38);
+  --on-accent: #221407;
+  --ok: #7fd9a8;
+  --ok-soft: rgb(127 217 168 / 0.11);
+  --warn: #f2cd6b;
+  --warn-soft: rgb(242 205 107 / 0.11);
+  --bad: #ff8b7d;
+  --bad-soft: rgb(255 139 125 / 0.11);
+  --info: #86c8f0;
+  --info-soft: rgb(134 200 240 / 0.11);
+  --glow-accent: rgb(243 178 120 / 0.1);
+  --glow-cool: rgb(134 200 240 / 0.055);
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.035) inset, 0 26px 52px -34px rgb(0 0 0 / 0.95);
+  --grid: rgb(255 255 255 / 0.032);
+  --font-display-family: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+}
+
+.light {
+  color-scheme: light;
+  --canvas: #f5f1e8;
+  --canvas-2: #ede7da;
+  --surface: #fffdf8;
+  --raised: #f4eee2;
+  --line: #e3dac9;
+  --line-strong: #cfc2ab;
+  --ink: #1b150d;
+  --body: #3d3426;
+  --muted: #6f6351;
+  --faint: #968a75;
+  --accent: #a3561c;
+  --accent-strong: #86430f;
+  --accent-soft: rgb(163 86 28 / 0.09);
+  --accent-line: rgb(163 86 28 / 0.28);
+  --on-accent: #fff8ef;
+  --ok: #0e8a5b;
+  --ok-soft: rgb(14 138 91 / 0.09);
+  --warn: #916200;
+  --warn-soft: rgb(145 98 0 / 0.09);
+  --bad: #c43540;
+  --bad-soft: rgb(196 53 64 / 0.08);
+  --info: #166f9c;
+  --info-soft: rgb(22 111 156 / 0.09);
+  --glow-accent: rgb(243 178 120 / 0.28);
+  --glow-cool: rgb(134 200 240 / 0.16);
+  --shadow-card: 0 1px 2px rgb(35 25 10 / 0.05), 0 18px 38px -30px rgb(35 25 10 / 0.4);
+  --grid: rgb(35 25 10 / 0.045);
+}
+
+@theme inline {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: var(--font-display-family);
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-canvas: var(--canvas);
+  --color-canvas-2: var(--canvas-2);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-line: var(--accent-line);
+  --color-on-accent: var(--on-accent);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --radius-card: 18px;
+  --shadow-card: var(--shadow-card);
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    border-color: var(--line);
+  }
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-padding-top: 96px;
+  }
+  body {
+    background-color: var(--canvas);
+    background-image: radial-gradient(1100px 560px at 8% -12%, var(--glow-accent), transparent 62%),
+      radial-gradient(900px 500px at 96% -4%, var(--glow-cool), transparent 58%);
+    background-attachment: fixed;
+    color: var(--body);
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv11', 'ss01';
+    min-height: 100vh;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  [role='button'],
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+  input,
+  textarea,
+  select {
+    color-scheme: inherit;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border-radius: 999px;
+    border: 2px solid var(--canvas);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--muted);
+  }
+}
+
+@layer components {
+  .card {
+    @apply relative rounded-[18px] border border-line bg-surface;
+    background-image: linear-gradient(180deg, var(--surface), color-mix(in srgb, var(--surface) 90%, var(--canvas) 10%));
+    box-shadow: var(--shadow-card);
+  }
+  .panel {
+    @apply rounded-[14px] border border-line bg-raised;
+  }
+  .glass {
+    background: color-mix(in srgb, var(--surface) 76%, transparent);
+    backdrop-filter: blur(16px) saturate(140%);
+  }
+  .hairline {
+    border-color: var(--line);
+  }
+  .grid-bg {
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 34px 34px;
+  }
+  .aurora {
+    background-image: radial-gradient(58% 90% at 12% 0%, var(--glow-accent), transparent 62%),
+      radial-gradient(45% 70% at 94% 6%, var(--glow-cool), transparent 58%);
+  }
+  .display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+  .eyebrow {
+    @apply font-mono text-[10px] uppercase tracking-[0.18em] text-faint;
+  }
+  .hairline-glow {
+    box-shadow: 0 0 0 1px var(--accent-line), 0 20px 50px -34px var(--accent);
+  }
+  .skeleton {
+    background: linear-gradient(90deg, var(--raised) 25%, var(--line) 50%, var(--raised) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s linear infinite;
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+.pulse-dot {
+  animation: pulse-soft 1.8s ease-in-out infinite;
+}
+
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(2%, -2%, 0) scale(1.04);
+  }
+}
+
+.animate-drift {
+  animation: drift 16s ease-in-out infinite;
+}
+
+/* React Flow, themed to the app surfaces. */
+.react-flow {
+  --xy-background-color: transparent;
+  --xy-edge-stroke: var(--line-strong);
+  --xy-edge-stroke-selected: var(--accent);
+  --xy-connectionline-stroke: var(--accent);
+  --xy-attribution-background-color: transparent;
+}
+.react-flow__attribution {
+  display: none;
+}
+.react-flow__controls {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+.react-flow__controls-button {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  fill: var(--muted);
+}
+.react-flow__controls-button:hover {
+  background: var(--raised);
+}
+.react-flow__edge-path {
+  stroke-width: 1.5;
+}
+.react-flow__edge.animated .react-flow__edge-path {
+  stroke: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

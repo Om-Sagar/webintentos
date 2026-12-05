@@ -1,0 +1,13 @@
+node_modules
+dist
+.wrangler
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.DS_Store
+*.log
+server/.data
+.env
+.dev.vars
+dist
+/freebuff-sites-build/
