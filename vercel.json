@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build:vercel",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/index.ts": {
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api" },
+    { "source": "/intent", "destination": "/index.html" },
+    { "source": "/products", "destination": "/index.html" },
+    { "source": "/payments", "destination": "/index.html" },
+    { "source": "/reports", "destination": "/index.html" },
+    { "source": "/workflows", "destination": "/index.html" },
+    { "source": "/workflows/:id", "destination": "/index.html" },
+    { "source": "/audit", "destination": "/index.html" },
+    { "source": "/permissions", "destination": "/index.html" },
+    { "source": "/settings", "destination": "/index.html" }
+  ]
+}

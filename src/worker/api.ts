@@ -84,11 +84,14 @@ function readyRepo(env: WorkerEnv): Repo {
   return repo
 }
 
-async function store(c: Ctx): Promise<Repo> {
+async function defaultStore(c: Ctx): Promise<Repo> {
   const repo = readyRepo(c.env)
   await seeding
   return repo
 }
+
+/** Where a route gets its repository: the D1 binding here, a Node driver on Vercel. */
+export type RepoSource = (c: Ctx) => Promise<Repo>
 
 function str(value: unknown): string {
   return typeof value === 'string' ? value.trim() : ''
@@ -156,7 +159,8 @@ function canControl(workflow: Workflow, user: SessionUser): boolean {
   return workflow.createdBy.id === user.id || user.role === 'admin'
 }
 
-export function createApi() {
+export function createApi(repoSource?: RepoSource) {
+  const store: RepoSource = repoSource ?? defaultStore
   const app = new Hono<Bindings>()
 
   app.onError((error, c) => {

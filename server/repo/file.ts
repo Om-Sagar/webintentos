@@ -1,6 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { randomUUID } from 'node:crypto'
+import { tmpdir } from 'node:os'
 
 import type { AuditEntry, Payment, PermissionRecord, Product, Report, Role, Workflow } from '../../shared/types'
 import type { CollectionPatch, Repo, UserRecord } from './types'
@@ -39,7 +40,15 @@ export class FileRepo implements Repo {
   private queue: Promise<void> = Promise.resolve()
 
   constructor() {
-    this.path = resolve(process.cwd(), 'server/.data/db.json')
+    // Serverless hosts (Vercel) mount the project read-only, so the store lives
+    // in the temporary directory there. FILE_STORE_DIR overrides both.
+    const override = process.env.FILE_STORE_DIR?.trim()
+    const base = override
+      ? resolve(override)
+      : process.env.VERCEL
+        ? resolve(tmpdir(), 'webintentos')
+        : resolve(process.cwd(), 'server/.data')
+    this.path = resolve(base, 'db.json')
   }
 
   async init() {

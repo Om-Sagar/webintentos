@@ -7,6 +7,7 @@
     "dev": "vite --host 127.0.0.1",
     "server": "bun run server/index.ts",
     "build": "vite build && node scripts/postbuild.mjs",
+    "build:vercel": "vite build --config vite.vercel.config.ts",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc --project tsconfig.server.json --noEmit"
   },

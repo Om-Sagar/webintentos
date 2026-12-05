@@ -15,5 +15,5 @@
     "baseUrl": ".",
     "paths": { "@shared/*": ["shared/*"] }
   },
-  "include": ["server", "shared", "vite.config.ts"]
+  "include": ["server", "shared", "api", "vite.config.ts", "vite.vercel.config.ts"]
 }
