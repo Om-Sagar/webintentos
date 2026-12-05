@@ -436,7 +436,10 @@ export function OverviewPage() {
         <span className="hidden h-3 w-px bg-line sm:block" />
         <span className="flex items-center gap-1.5">
           <Database size={12} className="text-info" />
-          Data: <span className="text-body">{data.dataMode === 'mongodb' ? 'MongoDB' : 'File store (MongoDB not configured)'}</span>
+          Data:{' '}
+          <span className="text-body">
+            {data.dataMode === 'mongodb' ? 'MongoDB' : data.dataMode === 'd1' ? 'Cloudflare D1' : 'File store (MongoDB not configured)'}
+          </span>
         </span>
         <span className="hidden h-3 w-px bg-line sm:block" />
         <span className="flex items-center gap-1.5">

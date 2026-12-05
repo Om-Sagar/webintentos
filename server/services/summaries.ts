@@ -7,7 +7,7 @@ import type {
   WorkflowStatus,
   WorkflowSummary,
 } from '../../shared/types'
-import { aiConfigured, aiModel, aiProvider } from '../env'
+import { getAiConfig } from '../ai-config'
 import type { Repo } from '../repo/types'
 
 export function toWorkflowSummary(workflow: Workflow): WorkflowSummary {
@@ -45,6 +45,7 @@ function dayLabel(date: Date): string {
 }
 
 export function buildOverview(workflows: Workflow[], audit: AuditEntry[], repo: Repo): Overview {
+  const ai = getAiConfig()
   const completed = workflows.filter((workflow) => workflow.status === 'completed')
   const failed = workflows.filter((workflow) => workflow.status === 'failed')
   const blocked = workflows.filter((workflow) => workflow.status === 'blocked')
@@ -107,8 +108,8 @@ export function buildOverview(workflows: Workflow[], audit: AuditEntry[], repo: 
       .map(toWorkflowSummary),
     recentAudit,
     dataMode: repo.driver,
-    aiConfigured,
-    aiProvider: aiConfigured ? `${aiProvider} · ${aiModel}` : 'Deterministic parser',
+    aiConfigured: ai.configured,
+    aiProvider: ai.configured ? `${ai.provider} · ${ai.model}` : 'Deterministic parser',
   }
 }
 

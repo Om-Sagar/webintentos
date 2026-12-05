@@ -16,7 +16,7 @@ import type {
   Workflow,
 } from '../shared/types'
 import { PERMISSIONS } from '../shared/permissions'
-import { aiConfigured, aiModel, aiProvider } from './env'
+import { getAiConfig } from './ai-config'
 import { ApiError, badRequest, conflict, forbidden, notFound } from './errors'
 import type { Repo } from './repo/types'
 import { has, permissionMatrix, rolePermissions } from './services/permissions'
@@ -627,8 +627,9 @@ router.get(
     if (!report) throw notFound('That report does not exist.')
     const format = queryString(req, 'format') || 'csv'
     if (format !== 'csv' && format !== 'pdf') throw badRequest('Choose csv or pdf.')
-    const content = format === 'csv' ? reportToCsv(report) : reportToPdf(report).toString('latin1')
-    const bytes = Buffer.byteLength(content, format === 'csv' ? 'utf8' : 'latin1')
+    const csv = format === 'csv' ? reportToCsv(report) : null
+    const pdfBytes = format === 'csv' ? null : reportToPdf(report)
+    const bytes = csv !== null ? Buffer.byteLength(csv, 'utf8') : (pdfBytes?.byteLength ?? 0)
     const fileName = `${report.type}-report-${report.range.start}-to-${report.range.end}.${format}`
     const now = new Date().toISOString()
     await store.reports.update(report.id, {
@@ -651,7 +652,7 @@ router.get(
     })
     res.setHeader('Content-Type', format === 'csv' ? 'text/csv; charset=utf-8' : 'application/pdf')
     res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`)
-    res.send(format === 'csv' ? content : Buffer.from(content, 'latin1'))
+    res.send(csv !== null ? csv : Buffer.from(pdfBytes ?? new Uint8Array()))
   }),
 )
 
@@ -833,11 +834,12 @@ router.get(
   requireAuth,
   asyncRoute(async (req, res) => {
     const store = repo(req)
+    const ai = getAiConfig()
     const body: SettingsStatus = {
       ai: {
-        configured: aiConfigured,
-        provider: aiProvider === 'none' ? 'Deterministic parser' : aiProvider,
-        model: aiModel,
+        configured: ai.configured,
+        provider: ai.provider === 'none' ? 'Deterministic parser' : ai.provider,
+        model: ai.model,
       },
       database: {
         driver: store.driver,

@@ -554,8 +554,8 @@ export const ACTIONS: ActionDefinition[] = [
       const reportIdFromParams = str(params.reportId)
       if (!report && reportIdFromParams) report = await repo.reports.findById(reportIdFromParams)
       if (!report) throw badRequest('There is no report to export yet.')
-      const content = format === 'csv' ? reportToCsv(report) : reportToPdf(report).toString('latin1')
-      const bytes = Buffer.byteLength(content, 'latin1')
+      const bytes =
+        format === 'csv' ? new TextEncoder().encode(reportToCsv(report)).byteLength : reportToPdf(report).byteLength
       const fileName = `${report.type}-report-${report.range.start}-to-${report.range.end}.${format}`
       const updated = await repo.reports.update(report.id, {
         exports: [...report.exports, { format, createdAt: new Date().toISOString(), bytes, fileName }],

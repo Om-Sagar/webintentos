@@ -267,7 +267,7 @@ export interface Overview {
   outcomes: { label: string; value: number }[]
   recentWorkflows: WorkflowSummary[]
   recentAudit: AuditEntry[]
-  dataMode: 'mongodb' | 'file'
+  dataMode: 'mongodb' | 'file' | 'd1'
   aiConfigured: boolean
   aiProvider: string
 }
@@ -307,7 +307,7 @@ export interface MeResponse {
 
 export interface SettingsStatus {
   ai: { configured: boolean; provider: string; model: string }
-  database: { driver: 'mongodb' | 'file'; connected: boolean; detail: string }
+  database: { driver: 'mongodb' | 'file' | 'd1'; connected: boolean; detail: string }
 }
 
 export interface ApiErrorBody {

@@ -1,5 +1,7 @@
 import 'dotenv/config'
 
+import { configureAi } from './ai-config'
+
 function clean(value: string | undefined): string {
   return (value ?? '').trim()
 }
@@ -13,6 +15,14 @@ export const env = {
   geminiKey: clean(process.env.GEMINI_API_KEY),
   geminiModel: clean(process.env.GEMINI_MODEL) || 'gemini-2.5-flash',
 }
+
+configureAi({
+  openaiKey: env.openaiKey,
+  openaiBaseUrl: env.openaiBaseUrl,
+  openaiModel: env.openaiModel,
+  geminiKey: env.geminiKey,
+  geminiModel: env.geminiModel,
+})
 
 export const aiProvider = env.geminiKey ? 'gemini' : env.openaiKey ? 'openai' : 'none'
 export const aiModel = env.geminiKey ? env.geminiModel : env.openaiKey ? env.openaiModel : 'deterministic parser'

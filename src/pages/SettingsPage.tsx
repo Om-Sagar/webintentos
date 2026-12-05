@@ -67,11 +67,13 @@ export function SettingsPage() {
                   <p className="mt-0.5 text-[10.5px] text-faint">
                     {data?.database.driver === 'mongodb'
                       ? 'MongoDB via Mongoose.'
-                      : 'MongoDB URI is not configured, so a persistent JSON store backs the same repository interface.'}
+                      : data?.database.driver === 'd1'
+                        ? 'Cloudflare D1 backs the same repository interface, so writes survive a redeploy.'
+                        : 'MongoDB URI is not configured, so a persistent JSON store backs the same repository interface.'}
                   </p>
                 </div>
-                <Badge tone={data?.database.driver === 'mongodb' ? 'ok' : 'warn'}>
-                  {data?.database.driver === 'mongodb' ? 'mongodb' : 'file'}
+                <Badge tone={data?.database.driver === 'mongodb' || data?.database.driver === 'd1' ? 'ok' : 'warn'}>
+                  {data?.database.driver ?? 'file'}
                 </Badge>
               </div>
               <p className="text-[10.5px] leading-relaxed text-faint">

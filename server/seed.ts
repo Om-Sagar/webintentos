@@ -2,33 +2,47 @@ import bcrypt from 'bcryptjs'
 
 import { computePaymentReport, computeSalesReport } from './reports/compute'
 import { SEED_AUDIT, SEED_PAYMENTS, SEED_PERMISSIONS, SEED_PRODUCTS, SEED_USERS, SEED_WORKFLOWS } from './seed-data'
-import type { Report } from '../shared/types'
-import type { Repo } from './repo/types'
+import type { AuditEntry, Payment, PermissionKey, Product, Report, Role, Workflow } from '../shared/types'
+import type { Repo, UserRecord } from './repo/types'
 
-export async function seedRepo(repo: Repo): Promise<void> {
-  const counts = await repo.counts()
-  if (counts.users > 0) return
+const defaultHash = (plain: string) => bcrypt.hash(plain, 10)
 
-  console.log('[seed] writing demo accounts, catalog, payments, reports and history')
+export interface SeedOptions {
+  /** Workers pass a no-op: sign-in is gone, so the stored hash is never checked. */
+  hashPassword?: (plain: string) => Promise<string>
+}
 
+export interface SeedPayload {
+  users: UserRecord[]
+  products: Product[]
+  payments: Payment[]
+  permissions: { role: Role; permission: PermissionKey; allowed: boolean }[]
+  reports: Report[]
+  workflows: Workflow[]
+  audit: AuditEntry[]
+}
+
+/**
+ * Builds the demo workspace in memory so a driver can write it in one go.
+ * The Node drivers replay it through the regular repository calls; the D1
+ * driver writes it as a batched set of statements.
+ */
+export async function buildSeedPayload(options: SeedOptions = {}): Promise<SeedPayload> {
+  const hash = options.hashPassword ?? defaultHash
+
+  const users: UserRecord[] = []
   for (const user of SEED_USERS) {
-    await repo.users.create({
+    users.push({
       id: user.id,
       name: user.name,
       email: user.email,
       role: user.role,
-      passwordHash: await bcrypt.hash(user.password, 10),
+      passwordHash: await hash(user.password),
       createdAt: user.createdAt,
     })
   }
 
-  for (const product of SEED_PRODUCTS) await repo.products.create(product)
-  for (const payment of SEED_PAYMENTS) await repo.payments.create(payment)
-  for (const permission of SEED_PERMISSIONS) {
-    await repo.permissions.upsert(permission.role, permission.permission, permission.allowed)
-  }
-
-  const seededReports: Report[] = [
+  const reports: Report[] = [
     buildReport(
       'rpt_seed_sales_nov',
       'sales',
@@ -51,13 +65,36 @@ export async function seedRepo(repo: Repo): Promise<void> {
     ),
   ]
 
-  for (const report of seededReports) await repo.reports.create(report)
-  for (const workflow of SEED_WORKFLOWS) await repo.workflows.create(workflow)
-  for (const entry of SEED_AUDIT) await repo.audit.create(entry)
+  return {
+    users,
+    products: [...SEED_PRODUCTS],
+    payments: [...SEED_PAYMENTS],
+    permissions: SEED_PERMISSIONS.map((permission) => ({
+      role: permission.role,
+      permission: permission.permission,
+      allowed: permission.allowed,
+    })),
+    reports,
+    workflows: [...SEED_WORKFLOWS],
+    audit: [...SEED_AUDIT],
+  }
+}
 
-  console.log(
-    `[seed] ready: ${SEED_USERS.length} users, ${SEED_PRODUCTS.length} products, ${SEED_PAYMENTS.length} payments, ${SEED_WORKFLOWS.length} workflows`,
-  )
+export async function seedRepo(repo: Repo, options: SeedOptions = {}): Promise<void> {
+  const counts = await repo.counts()
+  if (counts.users > 0) return
+
+  const payload = await buildSeedPayload(options)
+
+  for (const user of payload.users) await repo.users.create(user)
+  for (const product of payload.products) await repo.products.create(product)
+  for (const payment of payload.payments) await repo.payments.create(payment)
+  for (const permission of payload.permissions) {
+    await repo.permissions.upsert(permission.role, permission.permission, permission.allowed)
+  }
+  for (const report of payload.reports) await repo.reports.create(report)
+  for (const workflow of payload.workflows) await repo.workflows.create(workflow)
+  for (const entry of payload.audit) await repo.audit.create(entry)
 }
 
 function buildReport(

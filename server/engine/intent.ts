@@ -1,5 +1,5 @@
 import type { IntentInterpretation, Product } from '../../shared/types'
-import { aiConfigured, aiModel, aiProvider, env } from '../env'
+import { getAiConfig } from '../ai-config'
 import type { Repo } from '../repo/types'
 import { ACTIONS, getAction } from './actions'
 
@@ -72,7 +72,8 @@ function extractText(payload: unknown): string | null {
 }
 
 async function callLLM(text: string, products: Product[]): Promise<RawInterpretation | null> {
-  if (!aiConfigured) return null
+  const ai = getAiConfig()
+  if (!ai.configured) return null
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 20_000)
   const catalog = products.map((product) => ({ id: product.id, name: product.name, brand: product.brand }))
@@ -81,8 +82,8 @@ async function callLLM(text: string, products: Product[]): Promise<RawInterpreta
   try {
     let url: string
     let init: RequestInit
-    if (aiProvider === 'gemini') {
-      url = `https://generativelanguage.googleapis.com/v1beta/models/${env.geminiModel}:generateContent?key=${env.geminiKey}`
+    if (ai.provider === 'gemini') {
+      url = `https://generativelanguage.googleapis.com/v1beta/models/${ai.geminiModel}:generateContent?key=${ai.geminiKey}`
       init = {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -94,13 +95,13 @@ async function callLLM(text: string, products: Product[]): Promise<RawInterpreta
         }),
       }
     } else {
-      url = `${env.openaiBaseUrl}/chat/completions`
+      url = `${ai.openaiBaseUrl}/chat/completions`
       init = {
         method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${env.openaiKey}` },
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${ai.openaiKey}` },
         signal: controller.signal,
         body: JSON.stringify({
-          model: env.openaiModel,
+          model: ai.openaiModel,
           temperature: 0,
           response_format: { type: 'json_object' },
           messages: [
@@ -113,7 +114,7 @@ async function callLLM(text: string, products: Product[]): Promise<RawInterpreta
 
     const response = await fetch(url, init)
     if (!response.ok) {
-      console.warn(`[intent] ${aiProvider} returned ${response.status}; using the deterministic parser`)
+      console.warn(`[intent] ${ai.provider} returned ${response.status}; using the deterministic parser`)
       return null
     }
     const raw = extractText(await response.json())
@@ -121,7 +122,7 @@ async function callLLM(text: string, products: Product[]): Promise<RawInterpreta
     const cleaned = raw.replace(/^```(?:json)?/i, '').replace(/```$/, '').trim()
     return JSON.parse(cleaned) as RawInterpretation
   } catch (error) {
-    console.warn(`[intent] ${aiProvider} call failed (${(error as Error).message}); using the deterministic parser`)
+    console.warn(`[intent] ${ai.provider} call failed (${(error as Error).message}); using the deterministic parser`)
     return null
   } finally {
     clearTimeout(timeout)
@@ -550,12 +551,13 @@ export function clarify(interpretation: IntentInterpretation, products: Product[
 
 export async function interpret(text: string, repo: Repo): Promise<IntentInterpretation> {
   const products = await repo.products.list()
-  if (aiConfigured) {
+  const ai = getAiConfig()
+  if (ai.configured) {
     const raw = await callLLM(text, products)
     if (raw) {
       const validated = validateLLM(raw)
       if (validated) {
-        return clarify({ ...validated, explanation: `${aiModel} interpretation, validated against the action registry.` }, products)
+        return clarify({ ...validated, explanation: `${ai.model} interpretation, validated against the action registry.` }, products)
       }
       console.warn('[intent] LLM output failed validation; using the deterministic parser')
     }

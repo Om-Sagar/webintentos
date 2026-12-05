@@ -18,7 +18,7 @@ export interface UserRecord extends SessionUser {
 export type CollectionPatch<T> = Partial<Omit<T, 'id'>>
 
 export interface Repo {
-  driver: 'mongodb' | 'file'
+  driver: 'mongodb' | 'file' | 'd1'
   detail: string
   init(): Promise<void>
   close(): Promise<void>
