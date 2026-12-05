@@ -10,7 +10,6 @@ import { AuditPage } from './pages/AuditPage'
 import { IntentPage } from './pages/IntentPage'
 import { OverviewPage } from './pages/OverviewPage'
 import { PaymentsPage } from './pages/PaymentsPage'
-import { PermissionsPage } from './pages/PermissionsPage'
 import { ProductsPage } from './pages/ProductsPage'
 import { ReportsPage } from './pages/ReportsPage'
 import { SettingsPage } from './pages/SettingsPage'
@@ -89,7 +88,6 @@ export function App() {
                   <Route path="workflows" element={<WorkflowsPage />} />
                   <Route path="workflows/:id" element={<WorkflowDetailPage />} />
                   <Route path="audit" element={<AuditPage />} />
-                  <Route path="permissions" element={<PermissionsPage />} />
                   <Route path="settings" element={<SettingsPage />} />
                   <Route path="*" element={<NotFoundPage />} />
                 </Route>

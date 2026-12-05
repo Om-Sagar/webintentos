@@ -278,8 +278,8 @@ curl -s -X POST http://127.0.0.1:8788/api/intent/execute \
    data, aggregates it, persists the report, verifies it and offers CSV/PDF export.
 4. **Destructive action** — delete a product. The UI asks for explicit confirmation,
    the backend re-checks `products.delete`, removes the record, reads it back to verify
-   it is gone and writes the result to Audit Logs. The permission matrix remains editable
-   in Permissions for every role.
+   it is gone and writes the result to Audit Logs. The permission matrix stays server-side;
+   it is read through `GET /api/permissions` and the UI ships no editing screen for it.
 5. **API failure** — arm “Simulate failure” at `fetch_payments` and run a payment query.
    The step fails with a retryable timeout. Press **Retry failed step**: the same
    workflow recovers and completes.

@@ -14,7 +14,6 @@ import {
   PanelLeftOpen,
   ScrollText,
   Settings,
-  ShieldCheck,
   Sparkles,
   Sun,
   X,
@@ -54,7 +53,6 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
     items: [
       { to: '/workflows', label: 'Workflow History', icon: GitBranch },
       { to: '/audit', label: 'Audit Logs', icon: ScrollText },
-      { to: '/permissions', label: 'Permissions', icon: ShieldCheck },
       { to: '/settings', label: 'Settings', icon: Settings },
     ],
   },
@@ -68,7 +66,6 @@ const TITLES: Record<string, string> = {
   '/reports': 'Reports',
   '/workflows': 'Workflow History',
   '/audit': 'Audit Logs',
-  '/permissions': 'Permissions',
   '/settings': 'Settings',
 }
 

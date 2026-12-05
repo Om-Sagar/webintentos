@@ -105,20 +105,6 @@ export const PERMISSIONS: PermissionDefinition[] = [
 
 export const PERMISSION_KEYS = PERMISSIONS.map((p) => p.key)
 
-export const ROLES: Role[] = ['admin', 'manager', 'employee']
-
-export const ROLE_LABELS: Record<Role, string> = {
-  admin: 'Administrator',
-  manager: 'Manager',
-  employee: 'Employee',
-}
-
-export const ROLE_SUMMARY: Record<Role, string> = {
-  admin: 'Full access to every record, workflow, report and the permission matrix.',
-  manager: 'Runs workflows on products, payments and reports. Cannot change roles or delete payments.',
-  employee: 'Searches products and works its own transactions and reports. No admin surfaces.',
-}
-
 export function defaultPermission(role: Role, key: PermissionKey): boolean {
   return PERMISSIONS.find((p) => p.key === key)?.defaults[role] ?? false
 }
