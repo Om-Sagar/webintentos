@@ -36,6 +36,7 @@ import {
 import { reportToPdf } from '../../server/reports/pdf'
 import { buildSeedPayload } from '../../server/seed'
 import { recordAudit } from '../../server/services/audit'
+import { createPayment } from '../../server/services/payments'
 import { has, permissionMatrix, rolePermissions } from '../../server/services/permissions'
 import { buildOverview, toWorkflowSummary, visibleAudit, visibleWorkflows } from '../../server/services/summaries'
 
@@ -473,6 +474,14 @@ export function createApi(repoSource?: RepoSource) {
     return c.json({ payments, scopedNote })
   })
 
+  app.post('/api/payments', async (c) => {
+    const repo = await store(c)
+    const user = await workspaceUser(repo)
+    await guard(repo, user, 'payments.write')
+    const payment = await createPayment(repo, user, await jsonBody(c))
+    return c.json({ payment }, 201)
+  })
+
   app.get('/api/payments/:id/investigate', async (c) => {
     const repo = await store(c)
     const user = await workspaceUser(repo)
@@ -565,7 +574,6 @@ export function createApi(repoSource?: RepoSource) {
       type: type as Report['type'],
       title: computed.title,
       range: { start, end },
-      generatedBy: { id: user.id, name: user.name, role: user.role },
       createdAt: new Date().toISOString(),
       workflowId: null,
       summary: computed.summary,

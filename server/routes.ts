@@ -21,6 +21,7 @@ import { ApiError, badRequest, conflict, forbidden, notFound } from './errors'
 import type { Repo } from './repo/types'
 import { has, permissionMatrix, rolePermissions } from './services/permissions'
 import { recordAudit } from './services/audit'
+import { createPayment } from './services/payments'
 import { buildOverview, toWorkflowSummary, visibleAudit, visibleWorkflows } from './services/summaries'
 import { interpret } from './engine/intent'
 import { buildPlan, isDestructive, planPermissions } from './engine/planner'
@@ -471,6 +472,17 @@ router.get(
   }),
 )
 
+router.post(
+  '/payments',
+  requireAuth,
+  requirePermission('payments.write'),
+  asyncRoute(async (req, res) => {
+    const user = currentUser(res)
+    const payment = await createPayment(repo(req), user, (req.body ?? {}) as Record<string, unknown>)
+    res.status(201).json({ payment })
+  }),
+)
+
 async function findPayment(store: Repo, identifier: string): Promise<Payment | null> {
   return (await store.payments.findById(identifier)) ?? (await store.payments.findByTransactionId(identifier.toUpperCase()))
 }
@@ -578,7 +590,6 @@ router.post(
       type: type as Report['type'],
       title: computed.title,
       range: { start, end },
-      generatedBy: { id: user.id, name: user.name, role: user.role },
       createdAt: new Date().toISOString(),
       workflowId: null,
       summary: computed.summary,

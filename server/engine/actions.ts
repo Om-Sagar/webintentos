@@ -229,7 +229,6 @@ async function buildReport(
     type,
     title,
     range: { start: from, end: to },
-    generatedBy: { id: context.user.id, name: context.user.name, role: context.user.role },
     createdAt: new Date().toISOString(),
     workflowId: context.workflowId,
     summary,

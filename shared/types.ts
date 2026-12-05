@@ -14,6 +14,7 @@ export type PermissionKey =
   | 'products.write'
   | 'products.delete'
   | 'payments.read'
+  | 'payments.write'
   | 'payments.investigate'
   | 'payments.delete'
   | 'reports.read'
@@ -87,7 +88,6 @@ export interface Report {
   type: ReportType
   title: string
   range: { start: string; end: string }
-  generatedBy: { id: string; name: string; role: Role }
   createdAt: string
   workflowId: string | null
   summary: { label: string; value: string }[]

@@ -73,7 +73,6 @@ const ReportSchema: Schema = new Schema(
     type: String,
     title: String,
     range: Object,
-    generatedBy: Object,
     createdAt: String,
     workflowId: String,
     summary: Array,

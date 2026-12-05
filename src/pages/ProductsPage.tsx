@@ -328,14 +328,6 @@ export function ProductsPage() {
                     </Td>
                     <Td>
                       <div className="flex justify-end gap-1">
-                        <button
-                          type="button"
-                          onClick={() => setDetail(product)}
-                          className="rounded-md p-1.5 text-faint transition hover:bg-raised hover:text-ink"
-                          aria-label={`View ${product.name}`}
-                        >
-                          <Package size={13} />
-                        </button>
                         {canWrite ? (
                           <button
                             type="button"
@@ -379,18 +371,9 @@ export function ProductsPage() {
         title={detail?.name ?? 'Product'}
         description={detail ? `${detail.brand} · ${detail.category}` : undefined}
         footer={
-          detail ? (
-            <>
-              <Button variant="ghost" onClick={() => setDetail(null)}>
-                Close
-              </Button>
-              {canWrite ? (
-                <Button icon={Pencil} onClick={() => { const product = detail; setDetail(null); if (product) openEdit(product) }}>
-                  Edit product
-                </Button>
-              ) : null}
-            </>
-          ) : undefined
+          <Button variant="ghost" onClick={() => setDetail(null)}>
+            Close
+          </Button>
         }
       >
         {detail ? (

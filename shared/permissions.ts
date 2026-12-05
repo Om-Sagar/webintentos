@@ -39,6 +39,13 @@ export const PERMISSIONS: PermissionDefinition[] = [
     defaults: { admin: true, manager: true, employee: true },
   },
   {
+    key: 'payments.write',
+    label: 'Record payments',
+    group: 'Payments',
+    description: 'Add a transaction or import one from a CSV file.',
+    defaults: { admin: true, manager: true, employee: false },
+  },
+  {
     key: 'payments.investigate',
     label: 'Investigate failures',
     group: 'Payments',

@@ -179,6 +179,7 @@ executor before every action. Frontend role checks are only a convenience.
 | `products.write` | ✓ | ✓ | — |
 | `products.delete` | ✓ | — | — |
 | `payments.read` | ✓ | ✓ | ✓ (assigned only) |
+| `payments.write` | ✓ | ✓ | — |
 | `payments.investigate` | ✓ | ✓ | — |
 | `payments.delete` | ✓ | — | — |
 | `reports.read` / `reports.generate` / `reports.export` | ✓ | ✓ | ✓ |
@@ -242,6 +243,7 @@ the local owner; no token or header is required. Errors use
 | GET | `/api/products/:id` | Product detail |
 | POST / PUT / DELETE | `/api/products[/:id]` | Create/update/delete (permission-gated) |
 | GET | `/api/payments` | Ledger with status/search/date filters |
+| POST | `/api/payments` | Record a transaction (Add payment form or a CSV import row) |
 | GET | `/api/payments/:id` | Payment by id or transaction id |
 | GET | `/api/payments/:id/investigate` | Stored failure analysis |
 | GET | `/api/reports` | Generated reports |
