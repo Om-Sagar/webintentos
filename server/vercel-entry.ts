@@ -1,5 +1,5 @@
-import { openRepo } from '../server/repo'
-import type { Repo } from '../server/repo/types'
+import { openRepo } from './repo'
+import type { Repo } from './repo/types'
 import { createApi } from '../src/worker/api'
 import type { WorkerEnv } from '../src/worker/api'
 
@@ -9,6 +9,10 @@ import type { WorkerEnv } from '../src/worker/api'
  * src/worker/api.ts, using the Node data driver from server/repo: MongoDB when
  * MONGODB_URI is set, otherwise the file store (on Vercel it lives in /tmp,
  * the only writable location on a serverless instance).
+ *
+ * scripts/build-vercel-api.mjs bundles this file into api/index.cjs, because
+ * Vercel transpiles each source file separately and Node's ESM loader rejects
+ * the extensionless imports this codebase uses.
  */
 
 let opening: Promise<Repo> | null = null

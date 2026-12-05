@@ -7,7 +7,7 @@
     "dev": "vite --host 127.0.0.1",
     "server": "bun run server/index.ts",
     "build": "vite build && node scripts/postbuild.mjs",
-    "build:vercel": "vite build --config vite.vercel.config.ts",
+    "build:vercel": "vite build --config vite.vercel.config.ts && node scripts/build-vercel-api.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc --project tsconfig.server.json --noEmit"
   },
@@ -36,6 +36,7 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^6.1.0",
+    "esbuild": "0.28.2",
     "tailwindcss": "^4.3.0",
     "typescript": "^5.9.0",
     "vite": "^8.3.0",
