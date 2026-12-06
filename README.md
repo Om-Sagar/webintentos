@@ -168,35 +168,7 @@ downstream steps wait for both.
 
 ---
 
-## 5. Permissions (RBAC)
-
-The matrix is stored in the database and enforced by server middleware **and** inside the
-executor before every action. Frontend role checks are only a convenience.
-
-| Permission | Admin | Manager | Employee |
-|---|---|---|---|
-| `products.read` | ✓ | ✓ | ✓ |
-| `products.write` | ✓ | ✓ | — |
-| `products.delete` | ✓ | — | — |
-| `payments.read` | ✓ | ✓ | ✓ (assigned only) |
-| `payments.write` | ✓ | ✓ | — |
-| `payments.investigate` | ✓ | ✓ | — |
-| `payments.delete` | ✓ | — | — |
-| `reports.read` / `reports.generate` / `reports.export` | ✓ | ✓ | ✓ |
-| `workflows.read` | ✓ | ✓ | ✓ (own only) |
-| `audit.read` | ✓ | — | — |
-| `permissions.manage` | ✓ | — | — |
-
-Resource-level scope is enforced too: employees see and investigate only payments whose
-`assignedTo` is their user id, and read only their own workflows.
-
-**Destructive actions** pause with status `awaiting_approval` until the requester (or an
-admin) explicitly approves. The approval re-checks the current matrix; confirmation can
-never override a missing permission. Denied attempts are recorded in the audit log.
-
----
-
-## 6. Verification & recovery
+## 5. Verification & recovery
 
 - Every action handler returns expected vs actual state and a pass/fail verdict.
 - Report generation re-reads the saved report and compares totals.
@@ -220,7 +192,7 @@ Failure handling includes:
 
 ---
 
-## 7. API
+## 6. API
 
 All routes are JSON under `/api`. The workspace has no login, so every request runs as
 the local owner; no token or header is required. Errors use
@@ -266,7 +238,7 @@ curl -s -X POST http://127.0.0.1:8788/api/intent/execute \
 
 ---
 
-## 8. Demo scenarios
+## 7. Demo scenarios
 
 1. **Product comparison** — as any role, open the workspace and ask
    “Compare the Dell XPS 14 and MacBook Air M3 on price, RAM, processor and storage”.
@@ -288,7 +260,7 @@ curl -s -X POST http://127.0.0.1:8788/api/intent/execute \
 
 ---
 
-## 9. Data model
+## 8. Data model
 
 `User`, `Product`, `Payment`, `Report`, `Workflow`, `AuditEntry`, `Permission` —
 all Mongoose models in `server/repo/mongo.ts`, with matching TypeScript contracts in
@@ -300,7 +272,7 @@ reports stay readable even as the underlying records change.
 
 ---
 
-## 10. Project layout
+## 9. Project layout
 
 ```
 server/            Express API, workspace identity, RBAC, action registry, planner, executor
@@ -314,7 +286,7 @@ src/worker/        static-asset Worker shell for Sites deployment
 scripts/           postbuild cleanup
 ```
 
-## 11. Notes & limitations
+## 10. Notes & limitations
 
 - **LLM optional:** without a key the app is fully functional through the deterministic
   parser; the UI never claims an LLM was used.
